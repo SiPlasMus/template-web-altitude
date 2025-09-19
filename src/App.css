@@ -1,38 +1,238 @@
-.App {
-  text-align: center;
+/* ===========================
+   Global reset
+=========================== */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    font-feature-settings: "tnum" 1, "cv02" 1;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
+/* ===========================
+   Theme tokens
+=========================== */
+:root { --bg: #0b0b0c; } /* fallback before [data-theme] attaches */
+
+:root[data-theme]{
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow-1: 0 1px 2px rgba(0,0,0,.15);
+    --shadow-2: 0 6px 18px rgba(0,0,0,.2);
+    /* derived tokens (used later) */
+    --bg-card: var(--card);
+    --bg-muted: color-mix(in oklab, var(--card) 92%, transparent);
+    --primary: var(--accent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
+:root[data-theme='light']{
+    --bg:#f7f7fb; --text:#0f172a; --muted:#64748b; --card:#fff; --border:#e5e7eb; --accent:#3b82f6;
+}
+:root[data-theme='dark']{
+    --bg:#0f1217; --text:#e5eef7; --muted:#93a4b8; --card:#171b22; --border:#283140; --accent:#60a5fa;
+}
+:root[data-theme='ocean']{
+    --bg:#031926; --text:#e2f1f9; --muted:#9cc3d5; --card:#0a2a3a; --border:#12384e; --accent:#29a3ff;
+}
+:root[data-theme='grape']{
+    --bg:#1a1027; --text:#f5e9ff; --muted:#c7b4de; --card:#24133a; --border:#3a2358; --accent:#a78bfa;
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+/* ===========================
+   Layout
+=========================== */
+.layout { display:flex; min-height:100vh; background:var(--bg); color:var(--text); }
+.layout__main { flex:1; display:flex; flex-direction:column; }
+.content { padding:20px; width:100%; max-width:1280px; margin:0 auto; }
+
+.sidebar{
+    width:240px; background:var(--card); border-right:1px solid var(--border);
+    padding:16px; position:sticky; top:0; height:100vh;
+}
+.navlink{
+    display:block; color:var(--text); text-decoration:none; padding:10px 12px;
+    border-radius:var(--radius); margin-bottom:6px; transition:background .15s ease;
+}
+.navlink:hover{ background: color-mix(in oklab, var(--accent) 12%, var(--card)); }
+.navlink--active{ background: color-mix(in oklab, var(--accent) 22%, var(--card)); }
+
+.app-header{
+    display:flex; align-items:center; gap:12px;
+    background:var(--card); border-bottom:1px solid var(--border);
+    padding:12px 18px;
+}
+.brand{ font-weight:800; letter-spacing:.2px; }
+.spacer{ flex:1; }
+
+/* ===========================
+   Boxes
+=========================== */
+.box{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow-1);
+}
+.box + .box{ margin-top:12px; }
+.box__header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px;
+    background: color-mix(in oklab, var(--card) 96%, transparent);
+    border-bottom:1px solid color-mix(in oklab, var(--border) 85%, transparent);
+}
+.box__title{ margin:0; font-size:16px; }
+.box__body{ padding:14px 16px; }
+
+/* inner boxes (filters) look like soft sections, not double cards */
+.box .box{
+    border-radius:var(--radius);
+    box-shadow:none;
+    background:var(--bg-muted);
+    border-color: color-mix(in oklab, var(--border) 75%, transparent);
 }
 
-.App-link {
-  color: #61dafb;
+/* ===========================
+   Grid helpers
+=========================== */
+.grid{ display:grid; gap:16px; }
+.grid--cols-3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+@media (max-width:1100px){ .grid--cols-3{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:700px){ .grid--cols-3{ grid-template-columns:1fr;} }
+.stack > .box{ margin-bottom:14px; }
+
+/* ===========================
+   Forms
+=========================== */
+.form-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+@media (max-width:900px){ .form-grid{ grid-template-columns:1fr; } }
+.form-field{ display:grid; gap:6px; }
+.form-label{ font-size:12px; color:var(--muted); margin-bottom:4px; line-height:1.2; }
+
+.input, .select, .btn{
+    height:40px; border-radius:var(--radius-sm); border:1px solid var(--border);
+    background:var(--card); color:var(--text); padding:0 12px;
+    line-height:1; -webkit-font-smoothing:antialiased;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+}
+.input::placeholder{ color: color-mix(in oklab, var(--muted) 85%, transparent); }
+
+.input:focus, .select:focus{
+    outline:none;
+    border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+.select{
+    appearance:none; -moz-appearance:none; -webkit-appearance:none;
+    padding-right:34px;
+    background-image:
+            linear-gradient(to bottom,transparent,transparent),
+            url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 8 10 12 14 8'/></svg>");
+    background-repeat:no-repeat,no-repeat;
+    background-position:right 10px center,right 10px center;
+    filter: drop-shadow(0 0 0 color-mix(in oklab, var(--text) 90%, transparent));
 }
+
+.btn{ cursor:pointer; font-weight:600; }
+.btn--solid{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn--outline{ background:transparent; color:var(--accent); }
+.btn--ghost{ background:transparent; border-color:transparent; color:var(--text); }
+.btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+/* optional compact density (toggle a class on <body>) */
+.density--compact .input, .density--compact .select{ height:34px; }
+
+/* monospace / numeric helpers */
+.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-numeric: tabular-nums; }
+.num{ text-align:right; font-variant-numeric: tabular-nums; }
+
+/* ===========================
+   Tables
+=========================== */
+.table-wrap{ width:100%; overflow:auto; }
+.table{ width:100%; border-collapse:collapse; }
+.table th, .table td{
+    padding:10px 12px; border-bottom:1px solid var(--border); white-space:nowrap;
+    max-width:560px; /* lets us clamp specific columns */
+}
+.table thead th{ position:sticky; top:0; background:var(--card); z-index:1; }
+.table thead{ box-shadow:0 2px 0 0 var(--border); }
+.table tbody tr:hover{ background: color-mix(in oklab, var(--accent) 8%, var(--card)); }
+.table tbody tr:nth-child(odd){ background: color-mix(in oklab, var(--accent) 3%, var(--card)); }
+.table td.clamp, .table th.clamp{ overflow:hidden; text-overflow:ellipsis; }
+
+/* responsive: table → cards on small screens */
+@media (max-width:700px){
+    .table{ display:block; }
+    .table thead{ display:none; }
+    .table tbody{ display:grid; gap:10px; }
+    .table tbody tr{
+        display:grid; gap:6px; padding:10px;
+        border:1px solid var(--border); border-radius:var(--radius-sm); background:var(--card);
+    }
+    .table tbody td{ display:flex; justify-content:space-between; gap:10px; border-bottom:0; padding:0; }
+    .table tbody td::before{ content: attr(data-th); color:var(--muted); }
+}
+
+/* ===========================
+   Lists / chips / badges
+=========================== */
+.list{ display:flex; flex-direction:column; gap:6px; margin:0; padding:0; list-style:none; }
+.list-item{
+    padding:6px 10px; border:1px solid var(--border); border-radius:6px;
+    background:var(--bg-card); font-size:.9rem; display:flex; justify-content:space-between;
+}
+.list-item strong{ color:var(--primary); }
+
+.chips{ display:flex; gap:8px; flex-wrap:wrap; padding:0; margin:0; list-style:none; }
+.chip{
+    background: color-mix(in oklab, var(--accent) 16%, var(--card));
+    color:var(--text); border:1px solid var(--border); padding:6px 10px; border-radius:999px;
+}
+
+.badge-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.badge{
+    background: color-mix(in oklab, var(--accent) 22%, var(--card));
+    border:1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    padding:3px 10px; font-size:12px; border-radius:999px; box-shadow:var(--shadow-1);
+}
+
+/* ===========================
+   Cards
+=========================== */
+.cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+@media (max-width:1100px){ .cards{ grid-template-columns:repeat(2,1fr);} }
+@media (max-width:700px){ .cards{ grid-template-columns:1fr;} }
+.card{ background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px; }
+.card__title{ font-weight:700; margin-bottom:6px; }
+.card__meta{ color:var(--muted); font-size:12px; margin-bottom:8px; }
+
+/* dashboard cards equal height */
+.dashboard .box{
+    flex:1; min-height:120px; display:flex; flex-direction:column; justify-content:center;
+}
+
+/* ===========================
+   Loader & Toast
+=========================== */
+.loader{
+    width:28px; height:28px; border-radius:50%;
+    border:3px solid var(--border); border-top-color:var(--accent);
+    animation:spin 1s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.toast{
+    position:fixed; bottom:16px; right:16px; padding:10px 12px; border-radius:10px;
+    background:var(--card); border:1px solid var(--border);
+}
+.toast--success{ border-color:#22c55e; }
+.toast--error{ border-color:#ef4444; }
+
+/* ===========================
+   Scrollbars (WebKit+Firefox)
+=========================== */
+*{ scrollbar-width:thin; scrollbar-color: color-mix(in oklab, var(--accent) 45%, var(--border)) transparent; }
+*::-webkit-scrollbar{ height:10px; width:10px; }
+*::-webkit-scrollbar-thumb{
+    background: color-mix(in oklab, var(--accent) 45%, var(--border));
+    border-radius:10px; border:2px solid transparent; background-clip:padding-box;
+}
+*::-webkit-scrollbar-track{ background:transparent; }
